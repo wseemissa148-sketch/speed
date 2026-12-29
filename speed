@@ -1,7 +1,7 @@
 --[[
     Ultimate Speed & Health Hub (Blox Fruits) - Fixed Flicker & 5 Modes
     Compatible with: Xeno & All Major Executors
-    Key System: 1w2s3e4e5m
+    Key System: 1
 ]]
 
 local Players = game:GetService("Players")
@@ -17,7 +17,7 @@ if getgenv().UniversalSpeedHubCleanUp then
 end
 
 local Connections = {}
-local CorrectKey = "1w2s3e4e5m"
+local CorrectKey = "1"
 local KeyUnlocked = false
 
 local ScreenGui = Instance.new("ScreenGui")
