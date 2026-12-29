@@ -1,7 +1,8 @@
+
 --[[
-    Ultimate Speed & Health Hub (Blox Fruits) - Fixed Flicker & 5 Modes
-    Compatible with: Xeno & All Major Executors
-    Key System: 1
+    Ultimate Speed & Health Hub (Blox Fruits)
+    No Key System - Direct Launch
+    Compatible with Xeno & Major Executors
 ]]
 
 local Players = game:GetService("Players")
@@ -11,14 +12,12 @@ local UserInputService = game:GetService("UserInputService")
 
 local LocalPlayer = Players.LocalPlayer
 
--- التنظيف التلقائي عند الجلب المكرر
+-- التنظيف التلقائي عند التشغيل المكرر
 if getgenv().UniversalSpeedHubCleanUp then
     getgenv().UniversalSpeedHubCleanUp()
 end
 
 local Connections = {}
-local CorrectKey = "1"
-local KeyUnlocked = false
 
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "UniversalSpeedHub"
@@ -34,63 +33,9 @@ else
 end
 
 ---------------------------------------------------------
--- واجهة مفتاح التفعيل (Key System)
+-- الواجهة الرئيسية (بدون مفتاح)
 ---------------------------------------------------------
-local KeyFrame = Instance.new("Frame", ScreenGui)
-KeyFrame.Name = "KeyFrame"
-KeyFrame.Size = UDim2.new(0, 300, 0, 180)
-KeyFrame.Position = UDim2.new(0.5, -150, 0.4, -90)
-KeyFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
-KeyFrame.BorderSizePixel = 0
-KeyFrame.Active = true
-KeyFrame.Draggable = true
 
-Instance.new("UICorner", KeyFrame).CornerRadius = UDim.new(0, 12)
-local KeyUIStroke = Instance.new("UIStroke", KeyFrame)
-KeyUIStroke.Color = Color3.fromRGB(0, 170, 255)
-KeyUIStroke.Thickness = 1.8
-
-local KeyTitle = Instance.new("TextLabel", KeyFrame)
-KeyTitle.Size = UDim2.new(1, 0, 0, 40)
-KeyTitle.BackgroundTransparency = 1
-KeyTitle.Text = "🔑 Key System | أدخل المفتاح"
-KeyTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-KeyTitle.TextSize = 15
-KeyTitle.Font = Enum.Font.GothamBold
-
-local KeyInput = Instance.new("TextBox", KeyFrame)
-KeyInput.Size = UDim2.new(0.85, 0, 0, 38)
-KeyInput.Position = UDim2.new(0.075, 0, 0.28, 0)
-KeyInput.BackgroundColor3 = Color3.fromRGB(32, 35, 45)
-KeyInput.PlaceholderText = "اكتب كلمة السر هنا..."
-KeyInput.Text = ""
-KeyInput.TextColor3 = Color3.fromRGB(0, 255, 170)
-KeyInput.TextSize = 13
-KeyInput.Font = Enum.Font.GothamMedium
-Instance.new("UICorner", KeyInput).CornerRadius = UDim.new(0, 8)
-
-local SubmitBtn = Instance.new("TextButton", KeyFrame)
-SubmitBtn.Size = UDim2.new(0.85, 0, 0, 36)
-SubmitBtn.Position = UDim2.new(0.075, 0, 0.58, 0)
-SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
-SubmitBtn.Text = "تأكيد المفتاح 🔓"
-SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SubmitBtn.TextSize = 13
-SubmitBtn.Font = Enum.Font.GothamBold
-Instance.new("UICorner", SubmitBtn).CornerRadius = UDim.new(0, 8)
-
-local StatusLabel = Instance.new("TextLabel", KeyFrame)
-StatusLabel.Size = UDim2.new(1, 0, 0, 20)
-StatusLabel.Position = UDim2.new(0, 0, 0.82, 0)
-StatusLabel.BackgroundTransparency = 1
-StatusLabel.Text = ""
-StatusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
-StatusLabel.TextSize = 11
-StatusLabel.Font = Enum.Font.GothamMedium
-
----------------------------------------------------------
--- الواجهة الرئيسية
----------------------------------------------------------
 local MainFrame = Instance.new("Frame", ScreenGui)
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 290, 0, 320)
@@ -99,9 +44,10 @@ MainFrame.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
-MainFrame.Visible = false
+MainFrame.Visible = true
 
 Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+
 local UIStroke = Instance.new("UIStroke", MainFrame)
 UIStroke.Color = Color3.fromRGB(0, 170, 255)
 UIStroke.Thickness = 1.8
@@ -123,6 +69,10 @@ local ToggleKey = Enum.KeyCode.L
 local HealthBarEnabled = false
 local CurrentHealthStyle = 1
 
+---------------------------------------------------------
+-- زر السرعة
+---------------------------------------------------------
+
 local ToggleSpeedBtn = Instance.new("TextButton", MainFrame)
 ToggleSpeedBtn.Size = UDim2.new(0.88, 0, 0, 32)
 ToggleSpeedBtn.Position = UDim2.new(0.06, 0, 0.12, 0)
@@ -132,6 +82,10 @@ ToggleSpeedBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 ToggleSpeedBtn.TextSize = 12
 ToggleSpeedBtn.Font = Enum.Font.GothamBold
 Instance.new("UICorner", ToggleSpeedBtn).CornerRadius = UDim.new(0, 6)
+
+---------------------------------------------------------
+-- Slider
+---------------------------------------------------------
 
 local SliderLabel = Instance.new("TextLabel", MainFrame)
 SliderLabel.Size = UDim2.new(0.88, 0, 0, 16)
@@ -151,10 +105,16 @@ SliderFrame.BorderSizePixel = 0
 Instance.new("UICorner", SliderFrame).CornerRadius = UDim.new(1, 0)
 
 local SliderFill = Instance.new("Frame", SliderFrame)
-SliderFill.Size = UDim2.new((SpeedMultiplier - MinSpeed) / (MaxSpeed - MinSpeed), 0, 1, 0)
+SliderFill.Size = UDim2.new(
+    (SpeedMultiplier - MinSpeed) / (MaxSpeed - MinSpeed), 0, 1, 0
+)
 SliderFill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
 SliderFill.BorderSizePixel = 0
 Instance.new("UICorner", SliderFill).CornerRadius = UDim.new(1, 0)
+
+---------------------------------------------------------
+-- Health ESP UI
+---------------------------------------------------------
 
 local HealthTitle = Instance.new("TextLabel", MainFrame)
 HealthTitle.Size = UDim2.new(0.88, 0, 0, 20)
@@ -176,6 +136,10 @@ ToggleHealthBtn.TextSize = 12
 ToggleHealthBtn.Font = Enum.Font.GothamBold
 Instance.new("UICorner", ToggleHealthBtn).CornerRadius = UDim.new(0, 6)
 
+---------------------------------------------------------
+-- Health Styles Button
+---------------------------------------------------------
+
 local StyleBtn = Instance.new("TextButton", MainFrame)
 StyleBtn.Size = UDim2.new(0.88, 0, 0, 30)
 StyleBtn.Position = UDim2.new(0.06, 0, 0.56, 0)
@@ -185,6 +149,10 @@ StyleBtn.TextColor3 = Color3.fromRGB(0, 255, 200)
 StyleBtn.TextSize = 11
 StyleBtn.Font = Enum.Font.GothamMedium
 Instance.new("UICorner", StyleBtn).CornerRadius = UDim.new(0, 6)
+
+---------------------------------------------------------
+-- Keybind Button
+---------------------------------------------------------
 
 local KeybindBtn = Instance.new("TextButton", MainFrame)
 KeybindBtn.Size = UDim2.new(0.88, 0, 0, 32)
@@ -197,8 +165,9 @@ KeybindBtn.Font = Enum.Font.GothamMedium
 Instance.new("UICorner", KeybindBtn).CornerRadius = UDim.new(0, 6)
 
 ---------------------------------------------------------
--- محرك شريط الصحة (ESP Engine بدون فليكر)
+-- Health Bar Engine
 ---------------------------------------------------------
+
 local HealthGuis = {}
 
 local function RemovePlayerHealthBar(plr)
@@ -211,7 +180,7 @@ local function RemovePlayerHealthBar(plr)
 end
 
 local function ClearAllHealthBars()
-    for plr, _ in pairs(HealthGuis) do
+    for plr in pairs(HealthGuis) do
         RemovePlayerHealthBar(plr)
     end
     HealthGuis = {}
@@ -223,8 +192,10 @@ local function CreateHealthBar(plr)
 
     local function ApplyGui(char)
         if not char or not HealthBarEnabled then return end
+
         local head = char:WaitForChild("Head", 5)
         local humanoid = char:WaitForChild("Humanoid", 5)
+
         if not head or not humanoid then return end
 
         local Billboard = Instance.new("BillboardGui")
@@ -238,7 +209,7 @@ local function CreateHealthBar(plr)
         Frame.Size = UDim2.new(1, 0, 1, 0)
         Frame.BackgroundTransparency = 1
 
-        if CurrentHealthStyle == 1 then -- Mode 1: Modern Bar
+        if CurrentHealthStyle == 1 then
             Billboard.Size = UDim2.new(0, 130, 0, 22)
             Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
             Frame.BackgroundTransparency = 0.3
@@ -246,7 +217,9 @@ local function CreateHealthBar(plr)
 
             local Fill = Instance.new("Frame", Frame)
             Fill.Name = "Fill"
-            Fill.Size = UDim2.new(humanoid.Health / humanoid.MaxHealth, 0, 1, 0)
+            Fill.Size = UDim2.new(
+                humanoid.Health / humanoid.MaxHealth, 0, 1, 0
+            )
             Fill.BackgroundColor3 = Color3.fromRGB(0, 220, 100)
             Fill.BorderSizePixel = 0
             Instance.new("UICorner", Fill).CornerRadius = UDim.new(0, 6)
@@ -260,7 +233,7 @@ local function CreateHealthBar(plr)
             Text.TextSize = 10
             Text.Font = Enum.Font.GothamBold
 
-        elseif CurrentHealthStyle == 2 then -- Mode 2: Compact Tag
+        elseif CurrentHealthStyle == 2 then
             Billboard.Size = UDim2.new(0, 95, 0, 18)
             Frame.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
             Frame.BackgroundTransparency = 0.1
@@ -270,12 +243,14 @@ local function CreateHealthBar(plr)
             Text.Name = "Label"
             Text.Size = UDim2.new(1, 0, 1, 0)
             Text.BackgroundTransparency = 1
-            Text.Text = "❤️ " .. math.floor((humanoid.Health / humanoid.MaxHealth) * 100) .. "%"
+            Text.Text = "❤️ " .. math.floor(
+                (humanoid.Health / humanoid.MaxHealth) * 100
+            ) .. "%"
             Text.TextColor3 = Color3.fromRGB(0, 255, 150)
             Text.TextSize = 10
             Text.Font = Enum.Font.GothamBold
 
-        elseif CurrentHealthStyle == 3 then -- Mode 3: Minimal Line
+        elseif CurrentHealthStyle == 3 then
             Billboard.Size = UDim2.new(0, 85, 0, 5)
             Frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
             Frame.BackgroundTransparency = 0.2
@@ -283,12 +258,14 @@ local function CreateHealthBar(plr)
 
             local Fill = Instance.new("Frame", Frame)
             Fill.Name = "Fill"
-            Fill.Size = UDim2.new(humanoid.Health / humanoid.MaxHealth, 0, 1, 0)
+            Fill.Size = UDim2.new(
+                humanoid.Health / humanoid.MaxHealth, 0, 1, 0
+            )
             Fill.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
             Fill.BorderSizePixel = 0
             Instance.new("UICorner", Fill)
 
-        elseif CurrentHealthStyle == 4 then -- Mode 4: Cyber Heart
+        elseif CurrentHealthStyle == 4 then
             Billboard.Size = UDim2.new(0, 110, 0, 20)
             Frame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
             Frame.BackgroundTransparency = 0.2
@@ -303,7 +280,7 @@ local function CreateHealthBar(plr)
             Text.TextSize = 10
             Text.Font = Enum.Font.GothamBold
 
-        elseif CurrentHealthStyle == 5 then -- Mode 5: Futuristic Outline
+        elseif CurrentHealthStyle == 5 then
             Billboard.Size = UDim2.new(0, 120, 0, 22)
             Frame.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
             Frame.BackgroundTransparency = 0.4
@@ -314,7 +291,9 @@ local function CreateHealthBar(plr)
 
             local Fill = Instance.new("Frame", Frame)
             Fill.Name = "Fill"
-            Fill.Size = UDim2.new(humanoid.Health / humanoid.MaxHealth, 0, 1, 0)
+            Fill.Size = UDim2.new(
+                humanoid.Health / humanoid.MaxHealth, 0, 1, 0
+            )
             Fill.BackgroundColor3 = Color3.fromRGB(255, 0, 100)
             Fill.BorderSizePixel = 0
 
@@ -322,21 +301,31 @@ local function CreateHealthBar(plr)
             Text.Name = "Label"
             Text.Size = UDim2.new(1, 0, 1, 0)
             Text.BackgroundTransparency = 1
-            Text.Text = math.floor((humanoid.Health / humanoid.MaxHealth) * 100) .. " HP"
+            Text.Text = math.floor(
+                (humanoid.Health / humanoid.MaxHealth) * 100
+            ) .. " HP"
             Text.TextColor3 = Color3.fromRGB(255, 255, 255)
             Text.TextSize = 10
             Text.Font = Enum.Font.GothamBold
         end
 
-        HealthGuis[plr] = { Gui = Billboard, Humanoid = humanoid, TargetFrame = Frame }
+        HealthGuis[plr] = {
+            Gui = Billboard,
+            Humanoid = humanoid,
+            TargetFrame = Frame
+        }
     end
 
-    if plr.Character then ApplyGui(plr.Character) end
+    if plr.Character then
+        ApplyGui(plr.Character)
+    end
+
     table.insert(Connections, plr.CharacterAdded:Connect(ApplyGui))
 end
 
 local function RefreshHealthBars()
     ClearAllHealthBars()
+
     if HealthBarEnabled then
         for _, plr in ipairs(Players:GetPlayers()) do
             CreateHealthBar(plr)
@@ -344,30 +333,55 @@ local function RefreshHealthBars()
     end
 end
 
--- حلقة التحديث المباشرة للصحة (بدون فليكر)
+---------------------------------------------------------
+-- Health Update Engine
+---------------------------------------------------------
+
 table.insert(Connections, RunService.RenderStepped:Connect(function()
     if not HealthBarEnabled then return end
 
     for plr, data in pairs(HealthGuis) do
         if data and data.Humanoid and data.TargetFrame and data.Gui then
             local hum = data.Humanoid
-            if hum and hum.Parent then
-                local percent = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
 
-                if CurrentHealthStyle == 1 or CurrentHealthStyle == 3 or CurrentHealthStyle == 5 then
+            if hum and hum.Parent then
+                local percent = 0
+
+                if hum.MaxHealth > 0 then
+                    percent = math.clamp(
+                        hum.Health / hum.MaxHealth, 0, 1
+                    )
+                end
+
+                if CurrentHealthStyle == 1
+                or CurrentHealthStyle == 3
+                or CurrentHealthStyle == 5 then
+
                     local fill = data.TargetFrame:FindFirstChild("Fill")
-                    if fill then fill.Size = UDim2.new(percent, 0, 1, 0) end
+
+                    if fill then
+                        fill.Size = UDim2.new(percent, 0, 1, 0)
+                    end
                 end
 
                 local lbl = data.TargetFrame:FindFirstChild("Label")
+
                 if lbl then
                     if CurrentHealthStyle == 1 then
-                        lbl.Text = plr.DisplayName .. " [" .. math.floor(hum.Health) .. "]"
+                        lbl.Text = plr.DisplayName .. " [" ..
+                            math.floor(hum.Health) .. "]"
+
                     elseif CurrentHealthStyle == 2 then
-                        lbl.Text = "❤️ " .. math.floor(percent * 100) .. "%"
+                        lbl.Text = "❤️ " ..
+                            math.floor(percent * 100) .. "%"
+
                     elseif CurrentHealthStyle == 4 then
-                        local icon = percent > 0.5 and "💚 " or (percent > 0.25 and "💛 " or "💔 ")
-                        lbl.Text = icon .. plr.DisplayName .. " | " .. math.floor(hum.Health)
+                        local icon = percent > 0.5 and "💚 "
+                            or (percent > 0.25 and "💛 " or "💔 ")
+
+                        lbl.Text = icon .. plr.DisplayName ..
+                            " | " .. math.floor(hum.Health)
+
                     elseif CurrentHealthStyle == 5 then
                         lbl.Text = math.floor(percent * 100) .. " HP"
                     end
@@ -377,29 +391,27 @@ table.insert(Connections, RunService.RenderStepped:Connect(function()
     end
 end))
 
+---------------------------------------------------------
+-- Player Events
+---------------------------------------------------------
+
 table.insert(Connections, Players.PlayerAdded:Connect(function(plr)
-    if HealthBarEnabled then CreateHealthBar(plr) end
+    if HealthBarEnabled then
+        CreateHealthBar(plr)
+    end
 end))
 
-table.insert(Connections, Players.PlayerRemoving:Connect(RemovePlayerHealthBar))
+table.insert(Connections, Players.PlayerRemoving:Connect(function(plr)
+    RemovePlayerHealthBar(plr)
+end))
 
 ---------------------------------------------------------
--- الأحداث والأزرار
+-- Button Events
 ---------------------------------------------------------
-SubmitBtn.MouseButton1Click:Connect(function()
-    if KeyInput.Text == CorrectKey then
-        KeyUnlocked = true
-        KeyFrame:Destroy()
-        MainFrame.Visible = true
-    else
-        StatusLabel.Text = "المفتاح غير صحيح!"
-        task.wait(1.5)
-        StatusLabel.Text = ""
-    end
-end)
 
 ToggleSpeedBtn.MouseButton1Click:Connect(function()
     SpeedEnabled = not SpeedEnabled
+
     if SpeedEnabled then
         ToggleSpeedBtn.Text = "السرعة: [شغال ⚡]"
         ToggleSpeedBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
@@ -411,6 +423,7 @@ end)
 
 ToggleHealthBtn.MouseButton1Click:Connect(function()
     HealthBarEnabled = not HealthBarEnabled
+
     if HealthBarEnabled then
         ToggleHealthBtn.Text = "شريط الصحة: [شغال 🟢]"
         ToggleHealthBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
@@ -418,8 +431,13 @@ ToggleHealthBtn.MouseButton1Click:Connect(function()
         ToggleHealthBtn.Text = "شريط الصحة: [معطل ❌]"
         ToggleHealthBtn.BackgroundColor3 = Color3.fromRGB(230, 50, 50)
     end
+
     RefreshHealthBars()
 end)
+
+---------------------------------------------------------
+-- Health Style Switching
+---------------------------------------------------------
 
 local StyleNames = {
     [1] = "Mode 1: Modern Bar",
@@ -431,12 +449,23 @@ local StyleNames = {
 
 StyleBtn.MouseButton1Click:Connect(function()
     CurrentHealthStyle = CurrentHealthStyle + 1
-    if CurrentHealthStyle > 5 then CurrentHealthStyle = 1 end
-    StyleBtn.Text = "شكل الشريط: [ " .. StyleNames[CurrentHealthStyle] .. " ]"
+
+    if CurrentHealthStyle > 5 then
+        CurrentHealthStyle = 1
+    end
+
+    StyleBtn.Text = "شكل الشريط: [ " ..
+        StyleNames[CurrentHealthStyle] .. " ]"
+
     RefreshHealthBars()
 end)
 
+---------------------------------------------------------
+-- UI Toggle Keybind
+---------------------------------------------------------
+
 local ListeningForKey = false
+
 KeybindBtn.MouseButton1Click:Connect(function()
     ListeningForKey = true
     KeybindBtn.Text = "اضغط أي زر الآن..."
@@ -444,66 +473,111 @@ KeybindBtn.MouseButton1Click:Connect(function()
 end)
 
 table.insert(Connections, UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed or not KeyUnlocked then return end
+    if gameProcessed then return end
+
     if ListeningForKey then
         if input.UserInputType == Enum.UserInputType.Keyboard then
             ToggleKey = input.KeyCode
-            KeybindBtn.Text = "زر إخفاء الـ UI: [ " .. tostring(ToggleKey.Name) .. " ]"
+
+            KeybindBtn.Text = "زر إخفاء الـ UI: [ " ..
+                ToggleKey.Name .. " ]"
+
             KeybindBtn.TextColor3 = Color3.fromRGB(220, 220, 220)
             ListeningForKey = false
         end
-    elseif input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == ToggleKey then
+
+    elseif input.UserInputType == Enum.UserInputType.Keyboard
+    and input.KeyCode == ToggleKey then
+
         MainFrame.Visible = not MainFrame.Visible
     end
 end))
 
+---------------------------------------------------------
 -- Slider Logic
+---------------------------------------------------------
+
 local Dragging = false
+
 local function UpdateSlider(input)
-    local pos = math.clamp((input.Position.X - SliderFrame.AbsolutePosition.X) / SliderFrame.AbsoluteSize.X, 0, 1)
+    local pos = math.clamp(
+        (input.Position.X - SliderFrame.AbsolutePosition.X) /
+        SliderFrame.AbsoluteSize.X, 0, 1
+    )
+
     SliderFill.Size = UDim2.new(pos, 0, 1, 0)
-    SpeedMultiplier = math.floor((MinSpeed + (pos * (MaxSpeed - MinSpeed))) * 10) / 10
-    SliderLabel.Text = "مستوى السرعة: " .. tostring(SpeedMultiplier) .. "x"
+
+    SpeedMultiplier = math.floor(
+        (MinSpeed + (pos * (MaxSpeed - MinSpeed))) * 10
+    ) / 10
+
+    SliderLabel.Text = "مستوى السرعة: " ..
+        tostring(SpeedMultiplier) .. "x"
 end
 
 table.insert(Connections, SliderFrame.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
         Dragging = true
         UpdateSlider(input)
     end
 end))
 
 table.insert(Connections, UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
         Dragging = false
     end
 end))
 
 table.insert(Connections, UserInputService.InputChanged:Connect(function(input)
-    if Dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+    if Dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
         UpdateSlider(input)
     end
 end))
 
--- Heartbeat Speed Engine
+---------------------------------------------------------
+-- Speed Engine
+---------------------------------------------------------
+
 table.insert(Connections, RunService.Heartbeat:Connect(function(delta)
-    if SpeedEnabled and KeyUnlocked then
+    if SpeedEnabled then
         local char = LocalPlayer.Character
+
         if char then
             local hrp = char:FindFirstChild("HumanoidRootPart")
             local humanoid = char:FindFirstChild("Humanoid")
-            if hrp and humanoid and humanoid.MoveDirection.Magnitude > 0 then
-                hrp.CFrame = hrp.CFrame + (humanoid.MoveDirection * (SpeedMultiplier * 14) * delta)
+
+            if hrp and humanoid
+            and humanoid.MoveDirection.Magnitude > 0 then
+
+                hrp.CFrame = hrp.CFrame +
+                    (humanoid.MoveDirection *
+                    (SpeedMultiplier * 14) * delta)
             end
         end
     end
 end))
 
--- دالة التنظيف المباشرة
+---------------------------------------------------------
+-- Cleanup
+---------------------------------------------------------
+
 getgenv().UniversalSpeedHubCleanUp = function()
     for _, conn in ipairs(Connections) do
-        if conn then conn:Disconnect() end
+        if conn then
+            conn:Disconnect()
+        end
     end
+
     ClearAllHealthBars()
-    if ScreenGui then ScreenGui:Destroy() end
+
+    if ScreenGui then
+        ScreenGui:Destroy()
+    end
 end
